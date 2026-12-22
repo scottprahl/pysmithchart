@@ -98,7 +98,7 @@ def get_domain_name(domain):
         Z_DOMAIN: "Z_DOMAIN Impedance in Ohms",
         Y_DOMAIN: "Y_DOMAIN Admittance in Siemens",
         NORM_Z_DOMAIN: "NORM_Z_DOMAIN normalized impedance",
-        NORM_Y_DOMAIN: "NORM_Z_DOMAIN normalized admittance",
+        NORM_Y_DOMAIN: "NORM_Y_DOMAIN normalized admittance",
     }
     return names.get(domain, f"Unknown domain: {domain}")
 
@@ -537,25 +537,13 @@ def choose_minor_divider(
         return abs(x - round(x)) <= tol
 
     def _is_nice_step(step: float) -> bool:
-        step = abs(float(step))
-        if step == 0:
-            return False
-        exp = np.floor(np.log10(step))
-        mant = step / (10.0**exp)
-        for m in (1.0, 2.0, 2.5, 5.0, 10.0):
-            if abs(mant - m) <= 1e-12:
-                return True
+        mant = step / 10.0 ** np.floor(np.log10(step))
         # allow small floating drift
-        for m in (1.0, 2.0, 2.5, 5.0, 10.0):
-            if abs(mant - m) / m <= 1e-6:
-                return True
-        return False
+        return any(abs(mant - m) / m <= 1e-6 for m in (1.0, 2.0, 2.5, 5.0, 10.0))
 
     def _min_mapped_spacing(div: int) -> float:
         pts = np.linspace(p0, p1, div + 1)
         zs = np.array([map_func(p) for p in pts])
-        if zs.size < 2:
-            return 0.0
         return float(np.min(np.abs(np.diff(zs))))
 
     ok = [d for d in cand if _min_mapped_spacing(d) > threshold]
@@ -593,7 +581,7 @@ def reactance_to_component(X, freq):
     if X > 0:  # Inductor
         L = X / omega
         if L >= 1e-3:
-            vals = ("Capacitor", L * 1e6, "mH")
+            vals = ("Inductor", L * 1e3, "mH")
         elif L >= 1e-6:
             vals = ("Inductor", L * 1e6, "µH")
         else:
@@ -602,7 +590,7 @@ def reactance_to_component(X, freq):
     if X < 0:  # Capacitor
         C = -1 / (omega * X)
         if C >= 1e-3:
-            vals = ("Capacitor", C * 1e6, "mF")
+            vals = ("Capacitor", C * 1e3, "mF")
         elif C >= 1e-6:
             vals = ("Capacitor", C * 1e6, "µF")
         elif C >= 1e-9:

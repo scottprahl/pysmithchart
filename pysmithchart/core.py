@@ -168,7 +168,7 @@ class AxesCore:
         }
 
         grid = kwargs.pop("grid", None)
-        if grid is not None and grid != "impedance":
+        if grid is not None and grid.lower() != "impedance":
             grid = grid.lower()
             if grid == "admittance":
                 sc_params_to_set.update(
@@ -207,16 +207,12 @@ class AxesCore:
             if "." in key:
                 # Direct dot notation - use as-is
                 sc_params_to_set[key] = kwargs.pop(key)
-            elif key in RC_DEFAULT_PARAMS:
-                # It's a matplotlib rcParam - leave in kwargs for Axes
-                continue
             else:
-                # Not a known Smith chart param or rcParam - pass to Axes
+                # Not a Smith chart param - pass to Axes
                 axes_kwargs[key] = kwargs.pop(key)
 
         # Apply Smith chart parameters
-        if sc_params_to_set:
-            self.update_scParams(sc_dict=sc_params_to_set)
+        self.update_scParams(sc_dict=sc_params_to_set)
 
         if self._get_key("init.updaterc"):
             for key, value in RC_DEFAULT_PARAMS.items():
@@ -353,9 +349,9 @@ class AxesCore:
                 label_text = "-" + label_text
 
             # Position in NORM_Z_DOMAIN (normalized impedance space)
-            # For admittance, label at reciprocal position
+            # For admittance y = jb, the impedance is z = 1/(jb) = -j/b
             if admittance_enabled and not impedance_enabled:
-                y_pos = 1 / loc
+                y_pos = -1 / loc
             else:
                 y_pos = loc
 
@@ -373,10 +369,8 @@ class AxesCore:
             # Positive y_pos = top half, negative y_pos = bottom half
             if y_pos > 0:
                 va = "bottom"  # Label below the point (top half of chart)
-            elif y_pos < 0:
-                va = "top"  # Label above the point (bottom half of chart)
             else:
-                va = "center"  # Center label (at y=0)
+                va = "top"  # Label above the point (bottom half of chart)
 
             # Place label using NORM_Z_DOMAIN (no special size for infinity)
             self.text(

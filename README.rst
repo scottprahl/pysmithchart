@@ -22,6 +22,10 @@
    :target: https://github.com/scottprahl/pysmithchart/actions/workflows/test.yaml
    :alt: Testing
 
+.. |coverage| image:: https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/scottprahl/pysmithchart/badges/coverage.json
+   :target: https://github.com/scottprahl/pysmithchart/actions/workflows/test.yaml
+   :alt: Coverage
+
 .. |docs| image:: https://readthedocs.org/projects/pysmithchart/badge?color=68CA66
    :target: https://pysmithchart.readthedocs.io
    :alt: Documentation
@@ -39,7 +43,7 @@ pysmithchart
 
 |pypi| |github| |conda| |doi|
 
-|license| |test| |docs| |downloads|
+|license| |test| |coverage| |docs| |downloads|
 
 |lite|
 
@@ -115,7 +119,7 @@ Quick Start
 
     ZL = [30 + 30j, 50 + 50j, 100 + 100j]
 
-    sc = {"grid.Z.minor_enable":True}
+    sc = {"grid.Z.minor.enable": True}
     plt.figure(figsize=(6, 6))
     ax = plt.subplot(1, 1, 1, projection="smith", Z0=200, **sc)
     plt.plot(ZL, "b-o", markersize=10, label='Load Impedance')

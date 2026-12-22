@@ -211,7 +211,7 @@ class TestScatterTransformations:
     def test_scatter_y_to_z_consistency(self, smith_axes):
         """Test that Y and Z parameters are consistent."""
         Z = 75 + 50j
-        Y = np.conjugate(1 / Z)
+        Y = 1 / Z
 
         c1 = smith_axes.scatter([Z], s=100, c="red", domain=Z_DOMAIN)
         c2 = smith_axes.scatter([Y], s=50, c="blue", domain=Y_DOMAIN)

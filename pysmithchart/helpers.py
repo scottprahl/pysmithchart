@@ -10,7 +10,7 @@ from matplotlib.patches import Circle
 from matplotlib.spines import Spine
 
 from pysmithchart import utils
-from pysmithchart.constants import SC_TWICE_INFINITY
+from pysmithchart.constants import SC_INFINITY, SC_TWICE_INFINITY
 from pysmithchart.constants import R_DOMAIN, Z_DOMAIN, NORM_Z_DOMAIN, Y_DOMAIN, NORM_Y_DOMAIN
 
 # Only export the mixin class, not imported symbols
@@ -97,8 +97,8 @@ class HelpersMixin:
                 cdata = x_arr + 1j * y_arr
 
         # Handle special cases: infinity maps to edges of Smith chart
-        # Real(Z) = inf or |Z| = inf → right edge at (1, 0) in normalized space
         is_inf = np.isinf(np.real(cdata)) | np.isinf(np.abs(cdata))
+        is_nan = np.isnan(cdata) & ~is_inf
 
         # Apply domain transformation (suppress inf/nan warnings)
         with np.errstate(invalid="ignore", divide="ignore"):
@@ -126,24 +126,20 @@ class HelpersMixin:
             elif domain == Y_DOMAIN:
                 # Y-parameters in Siemens: Normalize by 1/Z₀
                 y_norm = cdata * self._get_key("axes.Z0")
-                z = np.conjugate(1.0 / y_norm)
-
-            elif domain == NORM_Y_DOMAIN:
-                # A-parameters: Already normalized, use as-is
-                z = np.conjugate(1.0 / cdata)
+                z = 1.0 / y_norm
 
             else:
-                # Should never reach here due to validation above
-                z = cdata
+                # NORM_Y_DOMAIN: Already normalized
+                z = 1.0 / cdata
 
-        # Map infinity values to right edge of Smith chart (1, 0)
-        # This represents open circuit (infinite impedance)
-        if np.any(is_inf):
-            if np.isscalar(z):
-                if is_inf:
-                    z = 1.0 + 0j
-            else:
-                z = np.where(is_inf, 1.0 + 0j, z)
+        # Infinite admittance is a short circuit, on the left edge of the chart.
+        # Infinite impedance or zero admittance is an open circuit, on the right edge.
+        if domain in (Y_DOMAIN, NORM_Y_DOMAIN):
+            z = np.where(is_inf, 0, z)
+        z = np.where(np.isfinite(z), z, SC_INFINITY)
+
+        # Missing data stays missing
+        z = np.where(is_nan, np.nan, z)
 
         # Convert to x, y coordinates
         x_transformed, y_transformed = utils.z_to_xy(z)

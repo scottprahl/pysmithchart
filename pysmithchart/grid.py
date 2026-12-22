@@ -70,7 +70,7 @@ class GridMixin:
 
         # Draw resistance circles with clipped reactance ranges
         for r, x_range in zip(xticks, r_ranges):
-            if 0 <= r < SC_NEAR_INFINITY:
+            if 0 < r < SC_NEAR_INFINITY:  # the outer boundary is r = 0
                 self.plot_constant_resistance(r, range=x_range, **style)
 
         # Draw reactance circles with clipped resistance ranges
@@ -117,7 +117,7 @@ class GridMixin:
 
         # Draw minor gridlines with inherited clipping from major
         for r, x_range in zip(x_minor, r_ranges):
-            if 0 <= r < SC_NEAR_INFINITY:
+            if 0 < r < SC_NEAR_INFINITY:  # the outer boundary is r = 0
                 self.plot_constant_resistance(r, range=x_range, **style)
 
         for x, r_range in zip(y_minor, x_ranges):
@@ -195,8 +195,7 @@ class GridMixin:
 
         # Draw minor gridlines with inherited clipping from major
         for g, b_range in zip(g_minor, g_ranges):
-            if g > 1e-10:
-                self.plot_constant_conductance(g, range=b_range, **style)
+            self.plot_constant_conductance(g, range=b_range, **style)
 
         for b, g_range in zip(b_minor, b_ranges):
             self.plot_constant_susceptance(b, range=g_range, **style)
@@ -245,12 +244,9 @@ class GridMixin:
                 # Check Möbius distance
                 if abs(self.moebius_z(r, x0) - self.moebius_z(r, x1)) < thr_x:
                     # Clip this imaginary circle at this real value
-                    idx_pos = np.where(np.abs(yticks - x1) < SC_EPSILON)[0]
-                    idx_neg = np.where(np.abs(yticks - (-x1)) < SC_EPSILON)[0]
-                    if len(idx_pos) > 0:
-                        imag_ranges[idx_pos[0]] = (0, r)
-                    if len(idx_neg) > 0:
-                        imag_ranges[idx_neg[0]] = (0, r)
+                    for y in (x1, -x1):
+                        idx = np.where(np.abs(yticks - y) < SC_EPSILON)[0]
+                        imag_ranges[idx[0]] = (0, r)
                     tmp_yticks = np.delete(tmp_yticks, k)
                 else:
                     k += 1
@@ -265,8 +261,7 @@ class GridMixin:
                 if abs(self.moebius_z(r0, x1) - self.moebius_z(r1, x1)) < thr_y:
                     # Clip this real circle at this imaginary range
                     idx = np.where(np.abs(xticks - r1) < SC_EPSILON)[0]
-                    if len(idx) > 0:
-                        real_ranges[idx[0]] = (-x0, x0)
+                    real_ranges[idx[0]] = (-x0, x0)
                     tmp_xticks = np.delete(tmp_xticks, k)
                 else:
                     k += 1
@@ -417,18 +412,12 @@ class GridMixin:
         y_minor = np.unique(np.round(np.asarray(y_minor), 7))
 
         # Add negative y values
-        y_minor_full = []
-        for y in y_minor:
-            y_minor_full.append(y)
-            if abs(y) > SC_EPSILON:
-                y_minor_full.append(-y)
-
-        return x_minor, np.array(y_minor_full)
+        return x_minor, np.column_stack((y_minor, -y_minor)).ravel()
 
     def _check_fancy(self, yticks):
         """Check if imaginary axis ticks are symmetric about zero."""
         len_y = (len(yticks) - 1) // 2
-        if not (len(yticks) % 2 == 1 and (yticks[len_y:] + yticks[len_y::-1] < SC_EPSILON).all()):
+        if not (len(yticks) % 2 == 1 and (np.abs(yticks[len_y:] + yticks[len_y::-1]) < SC_EPSILON).all()):
             raise ValueError("Fancy grid requires zero-symmetric imaginary ticks")
         return yticks[len_y:]
 

@@ -50,8 +50,8 @@ class PlottingMixin:
                     - `NORM_Y_DOMAIN`: Normalized admittance.
 
                 interpolate (bool or int, optional):
-                    If `True`, interpolates the given data linearly with a default step size.
-                    If an integer, specifies the number of interpolation steps.
+                    If `True`, adds `plot.default.interpolation` points between the given
+                    points. If an integer, specifies the number of points to add.
                     Defaults to `False`.
 
                 equipoints (bool or int, optional):
@@ -171,6 +171,8 @@ class PlottingMixin:
             interpolation = self._get_key("plot.default.interpolation")
             if interpolation < 0:
                 raise ValueError("Interpolation is only for positive values possible!")
+            if interpolate is True:
+                interpolate = interpolation
             if "markevery" in kwargs:
                 mark = kwargs["markevery"]
                 if isinstance(mark, Iterable):
@@ -192,7 +194,9 @@ class PlottingMixin:
             if interpolate or equipoints:
                 z = self.moebius_z(*line.get_data())
                 if len(z) > 1:
-                    spline, t0 = splprep(utils.z_to_xy(z), s=0)  # pylint: disable=unbalanced-tuple-unpacking
+                    spline, t0 = splprep(  # pylint: disable=unbalanced-tuple-unpacking
+                        utils.z_to_xy(z), s=0, k=min(3, len(z) - 1)
+                    )
                     ilen = (interpolate + 1) * (len(t0) - 1) + 1
                     if equipoints == 1:
                         t = np.linspace(0, 1, ilen)
@@ -399,7 +403,7 @@ class PlottingMixin:
                 # User passed text(complex, something, something_else)
                 # This is ambiguous, but likely: text(z, text, domain=...)
                 # Put s back into kwargs as domain if it's a valid domain
-                if s in [R_DOMAIN, Z_DOMAIN, NORM_Z_DOMAIN, Y_DOMAIN]:
+                if s in [R_DOMAIN, Z_DOMAIN, NORM_Z_DOMAIN, Y_DOMAIN, NORM_Y_DOMAIN]:
                     domain = s
                 s = y  # y is the text string
             else:
@@ -507,11 +511,12 @@ class PlottingMixin:
             **kwargs,
         )
 
-    def legend(self, *_args, **kwargs):
+    def legend(self, *args, **kwargs):
         """
         Create and display a legend for the Smith chart, filtering duplicate entries.
 
         This method filters out duplicate legend labels, keeping only the first occurrence.
+        Handles or labels that are given explicitly are used as they are.
 
         Args:
             *args:
@@ -533,6 +538,12 @@ class PlottingMixin:
             matplotlib.legend.Legend:
                 The legend instance created for the Smith chart.
         """
+        # Set default framealpha to 1.0 (opaque) if not specified
+        kwargs.setdefault("framealpha", 1.0)
+
+        if args or "handles" in kwargs or "labels" in kwargs:
+            return Axes.legend(self, *args, **kwargs)
+
         # Get handles and labels, filtering out duplicates
         handles, labels = self.get_legend_handles_labels()
         seen_labels = set()
@@ -543,9 +554,6 @@ class PlottingMixin:
                 seen_labels.add(label)
                 unique_handles.append(handle)
                 unique_labels.append(label)
-
-        # Set default framealpha to 1.0 (opaque) if not specified
-        kwargs.setdefault("framealpha", 1.0)
 
         return Axes.legend(self, unique_handles, unique_labels, **kwargs)
 
@@ -601,6 +609,9 @@ class PlottingMixin:
         if np.iscomplexobj(norm_resistance):
             norm_resistance = norm_resistance.real
 
+        # r = 0 is the outer edge of the chart, where any scale works
+        scale = norm_resistance or 1
+
         if range is None:
             # Draw complete circle using angular parametrization
             theta = np.linspace(-np.pi / 2 + 0.01, np.pi / 2 - 0.01, num_points)
@@ -609,12 +620,12 @@ class PlottingMixin:
             # Extract imaginary part if complex, otherwise use as-is (already a reactance value)
             x_min = range[0].imag if np.iscomplexobj(range[0]) else range[0]
             x_max = range[1].imag if np.iscomplexobj(range[1]) else range[1]
-            theta_min = np.arctan2(x_min, norm_resistance)
-            theta_max = np.arctan2(x_max, norm_resistance)
+            theta_min = np.arctan2(x_min, scale)
+            theta_max = np.arctan2(x_max, scale)
             theta = np.linspace(theta_min, theta_max, num_points)
 
         # Use tangent parametrization for uniform point spacing along the arc
-        x_vals = norm_resistance * np.tan(theta)
+        x_vals = scale * np.tan(theta)
 
         # Generate impedance points: Z = r + jx
         z_points = norm_resistance + 1j * x_vals
@@ -751,6 +762,9 @@ class PlottingMixin:
         if np.iscomplexobj(norm_conductance):
             norm_conductance = norm_conductance.real
 
+        # g = 0 is the outer edge of the chart, where any scale works
+        scale = norm_conductance or 1
+
         if range is None:
             # Draw complete circle using angular parametrization
             theta = np.linspace(-np.pi / 2 + 0.01, np.pi / 2 - 0.01, num_points)
@@ -759,12 +773,12 @@ class PlottingMixin:
             # Extract imaginary part if complex, otherwise use as-is (already a susceptance value)
             b_min = range[0].imag if np.iscomplexobj(range[0]) else range[0]
             b_max = range[1].imag if np.iscomplexobj(range[1]) else range[1]
-            theta_min = np.arctan2(b_min, norm_conductance)
-            theta_max = np.arctan2(b_max, norm_conductance)
+            theta_min = np.arctan2(b_min, scale)
+            theta_max = np.arctan2(b_max, scale)
             theta = np.linspace(theta_min, theta_max, num_points)
 
         # Use tangent parametrization for uniform point spacing along the circle
-        b_vals = norm_conductance * np.tan(theta)
+        b_vals = scale * np.tan(theta)
 
         # Generate admittance points: Y = g + jb
         y_points = norm_conductance + 1j * b_vals
@@ -823,7 +837,8 @@ class PlottingMixin:
         Notes:
             On an admittance Smith chart, constant susceptance forms circular arcs. The arcs
             are parametrized by varying conductance from 0 to ∞. Positive susceptance (capacitive)
-            appears in the upper half, negative susceptance (inductive) in the lower half.
+            appears in the lower half, negative susceptance (inductive) in the upper half, so that
+            an admittance is at the same point as its impedance.
 
             Note: The sign convention is opposite to reactance - positive susceptance is capacitive,
             while positive reactance is inductive.
@@ -1018,11 +1033,7 @@ class PlottingMixin:
             angle_end = np.angle(gamma_end)
 
             # Find shortest arc
-            angle_diff = angle_end - angle_start
-            while angle_diff > np.pi:
-                angle_diff -= 2 * np.pi
-            while angle_diff < -np.pi:
-                angle_diff += 2 * np.pi
+            angle_diff = np.angle(np.exp(1j * (angle_end - angle_start)))
 
             angles = np.linspace(angle_start, angle_start + angle_diff, num_points)
             gamma_path = avg_mag * np.exp(1j * angles)
@@ -1040,7 +1051,7 @@ class PlottingMixin:
         angle_end = np.angle(gamma_end)
 
         # Choose which real axis crossing is closer to end point
-        if np.abs(angle_end - 0) < np.abs(angle_end - np.pi):
+        if np.abs(angle_end) < np.pi / 2:
             angle_intermediate = 0.0  # Positive real axis
         else:
             angle_intermediate = np.pi  # Negative real axis
@@ -1048,11 +1059,7 @@ class PlottingMixin:
         gamma_intermediate = mag_start * np.exp(1j * angle_intermediate)
 
         # STEP 1: Rotate along constant VSWR from start to real axis
-        angle_diff = angle_intermediate - angle_start
-        while angle_diff > np.pi:
-            angle_diff -= 2 * np.pi
-        while angle_diff < -np.pi:
-            angle_diff += 2 * np.pi
+        angle_diff = np.angle(np.exp(1j * (angle_intermediate - angle_start)))
 
         angles_step1 = np.linspace(angle_start, angle_start + angle_diff, num_points // 2)
         gamma_step1 = mag_start * np.exp(1j * angles_step1)

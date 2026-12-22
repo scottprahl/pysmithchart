@@ -557,6 +557,66 @@ class TestRotationFunctionsIntegration:
         assert np.isclose(y_matched.real, 1.0, rtol=1e-5), f"Should have g=1.0, got {y_matched.real}"
 
 
+class TestLimits:
+    """Special points, and targets that cannot be reached."""
+
+    def test_directions_are_opposite(self):
+        """Rotating both ways returns to the start, and other directions are errors."""
+        z = rotate_z_by_wavelength(1.5 + 1j, 0.1)
+        assert np.isclose(rotate_z_by_wavelength(z, 0.1, direction="toward_generator"), 1.5 + 1j)
+        with pytest.raises(ValueError, match="direction"):
+            rotate_z_by_wavelength(1.5 + 1j, 0.1, direction="up")
+
+    def test_open_and_short_circuits(self):
+        """A quarter wavelength changes an open circuit to a short circuit, and back."""
+        assert abs(rotate_y_by_wavelength(0, 0.25)) > 1e6
+        assert abs(rotate_y_by_wavelength(1e12, 0.25)) < 1e-6
+        assert abs(rotate_y_by_wavelength(1e12, 0.5)) > 1e6
+
+    @pytest.mark.parametrize(
+        "rotate, start",
+        [
+            (rotate_z_toward_resistance, 1j),
+            (rotate_y_toward_conductance, 0),
+            (rotate_z_toward_reactance, 1j),
+            (rotate_y_toward_susceptance, 0),
+        ],
+    )
+    def test_edge_of_the_chart(self, rotate, start):
+        """Nothing can be reached from a load that reflects everything."""
+        with pytest.raises(ValueError, match="edge of chart"):
+            rotate(start, 0.5)
+
+    def test_unreachable_targets(self):
+        """With VSWR = 2 the resistance is at most 2, and the reactance is less than 1."""
+        with pytest.raises(ValueError, match="VSWR=2.00"):
+            rotate_z_toward_resistance(2, 2.1)
+        with pytest.raises(ValueError, match="not reachable"):
+            rotate_z_toward_reactance(2, 1)
+
+    @pytest.mark.parametrize("rotate", [rotate_z_toward_resistance, rotate_z_toward_reactance])
+    def test_invalid_solution(self, rotate):
+        """The name of the solution must be known."""
+        with pytest.raises(ValueError, match="solution must be"):
+            rotate(2 + 1j, 0.7, solution="other")
+
+    @pytest.mark.parametrize("vswr", np.linspace(1.1, 9, 40))
+    def test_extreme_values_can_be_reached(self, vswr):
+        """The largest resistance is the VSWR, and the largest reactance is (vswr - 1/vswr)/2."""
+        assert np.isclose(rotate_z_toward_resistance(1 / vswr, vswr), vswr, atol=1e-4)
+        largest = (vswr - 1 / vswr) / 2
+        assert np.isclose(rotate_z_toward_reactance(vswr, largest).imag, largest)
+
+    def test_closer_and_farther(self):
+        """The two solutions for a target are different, and each is chosen by its angle."""
+        for rotate, start in ((rotate_z_toward_resistance, 2 + 1j), (rotate_z_toward_reactance, 2 + 1j)):
+            for sign in (1, -1):
+                z = start if sign == 1 else np.conj(start)
+                target = 0.9 if rotate is rotate_z_toward_resistance else 0.3
+                gamma = [(v - 1) / (v + 1) for v in (z, rotate(z, target), rotate(z, target, solution="farther"))]
+                assert abs(np.angle(gamma[1] / gamma[0])) < abs(np.angle(gamma[2] / gamma[0]))
+
+
 if __name__ == "__main__":
     # Run tests with verbose output
     pytest.main([__file__, "-v", "--tb=short"])

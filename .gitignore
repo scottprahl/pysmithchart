@@ -27,5 +27,15 @@ tests/charts/
 todo.txt
 xxx/
 
+# Coverage and release checks
+.coverage
+.coverage.*
+htmlcov/
+.rcheck/
+
 # GitHub Pages
 .gh-pages/
+
+# Local tooling
+CLAUDE.md
+uv.lock
