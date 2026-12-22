@@ -349,7 +349,7 @@ endif
 .PHONY: lite-check
 lite-check: lite-build
 	test -f "$(OUT_DIR)/lab/index.html"
-	test -n "$$(find "$(OUT_DIR)" -name '$(PACKAGE)-*.whl')"
+	test -n "$$(find "$(OUT_DIR)" -iname '$(PACKAGE)-*.whl')"
 	for f in "$(STAGE_DIR)"/*.ipynb; do test -f "$(OUT_DIR)/files/$$(basename "$$f")" || exit 1; done
 
 .PHONY: lite-serve
