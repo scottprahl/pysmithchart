@@ -1,51 +1,52 @@
-.. |pypi| image:: https://img.shields.io/pypi/v/pysmithchart?color=68CA66
-   :target: https://pypi.org/project/pysmithchart/
-   :alt: PyPI
-
-.. |github| image:: https://img.shields.io/github/v/tag/scottprahl/pysmithchart?label=github&color=68CA66
-   :target: https://github.com/scottprahl/pysmithchart
-   :alt: GitHub
-
-.. |conda| image:: https://img.shields.io/conda/vn/conda-forge/pysmithchart?label=conda&color=68CA66
-   :target: https://github.com/conda-forge/pysmithchart-feedstock
-   :alt: Conda
-
-.. |doi| image:: https://zenodo.org/badge/DOI/10.5281/zenodo.18409151.svg
-   :target: https://doi.org/10.5281/zenodo.18409151
-   :alt: doi  
-
-.. |license| image:: https://img.shields.io/github/license/scottprahl/pysmithchart?color=68CA66
-   :target: https://github.com/scottprahl/pysmithchart/blob/main/LICENSE.txt
-   :alt: License
-
-.. |test| image:: https://github.com/scottprahl/pysmithchart/actions/workflows/test.yaml/badge.svg
+.. |test-badge| image:: https://github.com/scottprahl/pysmithchart/actions/workflows/test.yaml/badge.svg
    :target: https://github.com/scottprahl/pysmithchart/actions/workflows/test.yaml
    :alt: Testing
 
-.. |coverage| image:: https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/scottprahl/pysmithchart/badges/coverage.json
+.. |coverage-badge| image:: https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/scottprahl/pysmithchart/badges/coverage.json
    :target: https://github.com/scottprahl/pysmithchart/actions/workflows/test.yaml
    :alt: Coverage
 
-.. |docs| image:: https://readthedocs.org/projects/pysmithchart/badge?color=68CA66
-   :target: https://pysmithchart.readthedocs.io
-   :alt: Documentation
+.. |pypi-badge| image:: https://img.shields.io/pypi/v/pysmithchart?color=4c1
+   :target: https://pypi.org/project/pysmithchart/
+   :alt: PyPI
 
-.. |downloads| image:: https://img.shields.io/pypi/dm/pysmithchart?color=68CA66
+.. |pyversions-badge| image:: https://img.shields.io/pypi/pyversions/pysmithchart?color=4c1
+   :target: https://pypi.org/project/pysmithchart/
+   :alt: Python versions
+
+.. |conda-badge| image:: https://img.shields.io/conda/vn/conda-forge/pysmithchart?label=conda&color=4c1
+   :target: https://github.com/conda-forge/pysmithchart-feedstock
+   :alt: Conda
+
+.. |downloads-badge| image:: https://img.shields.io/pypi/dm/pysmithchart?color=4c1
    :target: https://pypi.org/project/pysmithchart/
    :alt: Downloads
 
-.. |lite| image:: https://img.shields.io/badge/try-JupyterLite-68CA66.svg
+.. |license-badge| image:: https://img.shields.io/github/license/scottprahl/pysmithchart?color=4c1
+   :target: https://github.com/scottprahl/pysmithchart/blob/main/LICENSE.txt
+   :alt: License
+
+.. |readthedocs-badge| image:: https://readthedocs.org/projects/pysmithchart/badge
+   :target: https://pysmithchart.readthedocs.io
+   :alt: Docs
+
+.. |doi-badge| image:: https://img.shields.io/badge/DOI-10.5281%2Fzenodo.18409151-4c1
+   :target: https://doi.org/10.5281/zenodo.18409151
+   :alt: DOI
+
+.. |lite-badge| image:: https://img.shields.io/badge/try-JupyterLite-4c1.svg
    :target: https://scottprahl.github.io/pysmithchart/
-   :alt: Try Online
+   :alt: Try JupyterLite
 
 pysmithchart
 ============
 
-|pypi| |github| |conda| |doi|
-
-|license| |test| |coverage| |docs| |downloads|
-
-|lite|
+=================  =====================================================================
+**Testing**        |test-badge| |coverage-badge|
+**Package**        |pypi-badge| |conda-badge| |pyversions-badge| |downloads-badge|
+**Documentation**  |readthedocs-badge| |doi-badge| |license-badge|
+**Explore**        |lite-badge|
+=================  =====================================================================
 
 **pysmithchart** is a Python library that provides high-quality Smith charts for RF and microwave engineering applications. Built as a native extension to **matplotlib**, it enables reproducible analysis and publication-ready visualization of reflection coefficients, impedances, and admittances commonly encountered in transmission-line theory, antenna characterization, and network analysis.
 

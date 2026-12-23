@@ -11,6 +11,7 @@ CHANGELOG
 * run all of the tests on GitHub, instead of only ``tests/test_simple.py``
 * test on Linux for each push, and on Linux, macOS, and Windows before a release, with the same workflow files as other packages
 * measure test coverage and show it in the README
+* restyle the README badges
 * add tests of the values and positions that are calculated, and require 100% coverage
 * fix ``Y_DOMAIN``, ``NORM_Y_DOMAIN``, and the admittance grid, which were upside down: an admittance is now at the same point as its impedance, with positive susceptance in the bottom half; remove any ``np.conjugate()`` or sign change that was used to correct for this
 * fix the path of the second stub in the double-stub example in ``docs/07_impedance_matching.ipynb``
