@@ -1,24 +1,24 @@
 {
   "pysmithchart": {
     "releases": {
-      "0.9.0": [
+      "0.9.1": [
         {
           "comment_text": "",
           "digests": {
-            "md5": "fa204485123bf2c02d2d9efc469c0c8a",
-            "sha256": "43afdd965a97fc26146241ef88d5a0798c486b832f1177fe5f83bdce747d7247"
+            "md5": "d73e209ea0c2e04812b7364263625de5",
+            "sha256": "7ae6073da9319bdb74cad26354a01714cd73514d4e676ce7557050995823c7f4"
           },
           "downloads": -1,
-          "filename": "pysmithchart-0.9.0-py3-none-any.whl",
+          "filename": "pysmithchart-0.9.1-py3-none-any.whl",
           "has_sig": false,
-          "md5_digest": "fa204485123bf2c02d2d9efc469c0c8a",
+          "md5_digest": "d73e209ea0c2e04812b7364263625de5",
           "packagetype": "bdist_wheel",
           "python_version": "py3",
-          "requires_python": ">=3.10",
-          "size": 53198,
-          "upload_time": "2026-02-22T19:10:51.128813Z",
-          "upload_time_iso_8601": "2026-02-22T19:10:51.128813Z",
-          "url": "./pysmithchart-0.9.0-py3-none-any.whl",
+          "requires_python": ">=3.11",
+          "size": 53199,
+          "upload_time": "2026-12-24T16:22:53.320997Z",
+          "upload_time_iso_8601": "2026-12-24T16:22:53.320997Z",
+          "url": "./pysmithchart-0.9.1-py3-none-any.whl",
           "yanked": false,
           "yanked_reason": null
         }

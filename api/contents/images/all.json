@@ -1,0 +1,57 @@
+{
+  "content": [
+    {
+      "content": null,
+      "created": "2026-12-24T16:23:27.056180Z",
+      "format": null,
+      "hash": null,
+      "hash_algorithm": null,
+      "last_modified": "2026-12-24T16:23:27.056180Z",
+      "mimetype": "image/svg+xml",
+      "name": "readme_fig1.svg",
+      "path": "images/readme_fig1.svg",
+      "size": 121342,
+      "type": "file",
+      "writable": true
+    },
+    {
+      "content": null,
+      "created": "2026-12-24T16:23:27.056466Z",
+      "format": null,
+      "hash": null,
+      "hash_algorithm": null,
+      "last_modified": "2026-12-24T16:23:27.056466Z",
+      "mimetype": "image/svg+xml",
+      "name": "readme_fig3.svg",
+      "path": "images/readme_fig3.svg",
+      "size": 115790,
+      "type": "file",
+      "writable": true
+    },
+    {
+      "content": null,
+      "created": "2026-12-24T16:23:27.056709Z",
+      "format": null,
+      "hash": null,
+      "hash_algorithm": null,
+      "last_modified": "2026-12-24T16:23:27.056709Z",
+      "mimetype": "image/svg+xml",
+      "name": "readme_fig2.svg",
+      "path": "images/readme_fig2.svg",
+      "size": 122949,
+      "type": "file",
+      "writable": true
+    }
+  ],
+  "created": "2026-12-24T16:23:29.533629Z",
+  "format": "json",
+  "hash": null,
+  "hash_algorithm": null,
+  "last_modified": "2026-12-24T16:23:29.535177Z",
+  "mimetype": null,
+  "name": "images",
+  "path": "images",
+  "size": null,
+  "type": "directory",
+  "writable": true
+}
