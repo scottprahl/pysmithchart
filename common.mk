@@ -421,5 +421,5 @@ realclean: clean
 	@git worktree remove "$(WORKTREE)" --force 2>/dev/null || true
 	@git worktree prune || true
 	$(RMR) "$(WORKTREE)"
-	$(RMR) .venv $(REALCLEAN_PATHS)
+	$(RMR) .venv .mypy_cache $(REALCLEAN_PATHS)
 	@$(RM) uv.lock

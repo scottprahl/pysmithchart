@@ -54,7 +54,7 @@ register_projection(SmithAxes)
 # SmithAxes is accessed via projection="smith", not direct import
 __all__ = ["R_DOMAIN", "Z_DOMAIN", "NORM_Z_DOMAIN", "Y_DOMAIN", "NORM_Y_DOMAIN"]
 
-__version__ = "0.9.0"
+__version__ = "0.9.1"
 __author__ = "Scott Prahl, Paul Staerke"
 __email__ = "scott.prahl@oit.edu"
 __copyright__ = "2025-2026 Scott Prahl"

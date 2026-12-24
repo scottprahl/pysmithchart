@@ -1,11 +1,8 @@
 CHANGELOG
 =========
 
-0.9.1 (unreleased)
+0.9.1 (2026-12-24)
 ------------------
-* moved Makefile workflows to ``uv run`` wrappers for dev/docs/lite
-* require Python 3.11 or later, and support Python 3.15
-* fix the second example in the README, which used an invalid name for ``grid.Z.minor.enable``
 * fix the DOI in ``CITATION.cff``, which was for a different package
 * redraw the README images with the code in the README, using ``make readme``; the first one plotted reflection coefficients as impedances
 * run all of the tests on GitHub, instead of only ``tests/test_simple.py``
@@ -25,6 +22,9 @@ CHANGELOG
 * fix fancy grids with imaginary ticks that are not symmetric
 * accept ``grid="Impedance"`` in upper or lower case, like the other grids
 * fix the name of ``NORM_Y_DOMAIN`` in ``get_domain_name()``
+* fix the second example in the README, which used an invalid name for ``grid.Z.minor.enable``
+* moved Makefile workflows to ``uv run`` wrappers for dev/docs/lite
+* require Python 3.11 or later, and support Python 3.15
 * move the Makefile targets shared with other packages to ``common.mk``
 * ``make pylint-check``, ``yaml-check``, and ``rst-check`` now fail when they find a problem
 * add ``make black``, ``coverage``, ``html-check``, ``lite-check``, ``dist-check``, ``release-check``, ``update-notebooks``, and ``wheel-test-X.Y``, and run the checks in ``make rcheck`` in parallel

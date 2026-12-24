@@ -1,8 +1,8 @@
 cff-version: 1.2.0
 message: If you use this software, please cite it as below.
 title: 'pysmithchart: A Python library extending Matplotlib to generate Smith Charts'
-version: 0.9.0
-date-released: '2026-01-29'
+version: 0.9.1
+date-released: '2026-12-24'
 doi: 10.5281/zenodo.18409151
 url: https://github.com/scottprahl/pysmithchart
 repository-code: https://github.com/scottprahl/pysmithchart
@@ -36,5 +36,5 @@ preferred-citation:
     given-names: Paul
   title: 'pysmithchart: A Python library extending Matplotlib to generate Smith Charts'
   year: 2026
-  version: 0.9.0
+  version: 0.9.1
   url: https://github.com/scottprahl/pysmithchart
