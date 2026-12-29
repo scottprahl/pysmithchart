@@ -2,8 +2,8 @@
    :target: https://github.com/scottprahl/pysmithchart/actions/workflows/test.yaml
    :alt: Testing
 
-.. |coverage-badge| image:: https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/scottprahl/pysmithchart/badges/coverage.json
-   :target: https://github.com/scottprahl/pysmithchart/actions/workflows/test.yaml
+.. |coverage-badge| image:: https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/scottprahl/pysmithchart/main/.github/coverage.json
+   :target: https://github.com/scottprahl/pysmithchart/blob/main/.github/coverage.json
    :alt: Coverage
 
 .. |pypi-badge| image:: https://img.shields.io/pypi/v/pysmithchart?color=4c1
